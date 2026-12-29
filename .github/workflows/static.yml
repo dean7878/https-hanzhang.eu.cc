@@ -18,15 +18,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out published blog and media only
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            /docs/
-          sparse-checkout-cone-mode: false
-      - name: Check homepage and media before publishing
+      - name: Extract public docs from the exact commit
         run: |
+          curl -fsSL --retry 4 "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" -o site.tar.gz
+          tar -xzf site.tar.gz --strip-components=1 --wildcards '*/docs/*'
           if [ -f docs/media.sha256 ]; then
             (cd docs && sha256sum -c media.sha256)
           fi

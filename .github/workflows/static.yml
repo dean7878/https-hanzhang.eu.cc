@@ -18,10 +18,12 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
-        with:
-          submodules: false
-          persist-credentials: false
+      - name: Read published page from this commit
+        run: |
+          mkdir docs
+          curl -fsSL --retry 4 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/docs/index.html" -o docs/index.html
+          grep -q '子部京涵的BLog' docs/index.html
+          grep -q '</html>' docs/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

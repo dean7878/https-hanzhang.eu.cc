@@ -18,10 +18,18 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Read published page from this commit
+      - name: Check out published blog and media only
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /docs/
+          sparse-checkout-cone-mode: false
+      - name: Check homepage and media before publishing
         run: |
-          mkdir docs
-          curl -fsSL --retry 4 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/docs/index.html" -o docs/index.html
+          if [ -f docs/media.sha256 ]; then
+            (cd docs && sha256sum -c media.sha256)
+          fi
           grep -q '子部京涵的BLog' docs/index.html
           grep -q '</html>' docs/index.html
       - uses: actions/configure-pages@v5
@@ -30,3 +38,4 @@ jobs:
           path: docs
       - id: deployment
         uses: actions/deploy-pages@v4
+
